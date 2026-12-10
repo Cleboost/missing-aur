@@ -89,9 +89,33 @@ def _inject_desc_suffix(pkg: dict) -> None:
             return
 
 
+def _inject_patches(pkg: dict, app_dir: Path) -> None:
+    if not app_dir.is_dir():
+        return
+    patches = sorted(p.name for p in app_dir.iterdir() if p.is_file() and p.suffix == ".patch")
+    if not patches:
+        return
+
+    src = pkg.get("source")
+    if src is None:
+        pkg["source"] = list(patches)
+    elif isinstance(src, list):
+        pkg["source"] = src + [p for p in patches if p not in src]
+    elif isinstance(src, dict):
+        pkg["source"] = {
+            arch: srcs + [p for p in patches if p not in srcs]
+            for arch, srcs in src.items()
+        }
+
+    patch_cmds = "\n".join(f'patch -Np1 -i "${{srcdir}}/{name}"' for name in patches)
+    existing_prepare = (pkg.get("prepare") or "").rstrip()
+    pkg["prepare"] = f"{patch_cmds}\n{existing_prepare}" if existing_prepare else patch_cmds
+
+
 def generate_pkgbuild(pkg: dict, output_dir: Path) -> None:
     pkg = dict(pkg)
     _inject_desc_suffix(pkg)
+    _inject_patches(pkg, output_dir.parent)
     pkg.setdefault("pkgrel", 1)
     pkg.setdefault("pkgver", "0")
     pkg.setdefault("arch", ["x86_64"])
