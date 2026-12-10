@@ -12,12 +12,12 @@ variants:
       jq -r '[.[] | select(.prerelease == true)][0].tag_name | ltrimstr("v") | gsub("-"; "_")'
     source:
       - "pdfcraft-${pkgver}.tar.gz::https://github.com/storytold/pdfcraft/releases/download/v${pkgver/_/-}/pdfcraft-${pkgver/_/-}-linux-x86_64-nightly.tar.gz"
-      - "pdfcraft.desktop::https://raw.githubusercontent.com/Cleboost/missing-aur/main/packages/pdfcraft/pdfcraft.desktop"
+      - "ai.storyteller.pdfcraft.desktop::https://raw.githubusercontent.com/storytold/pdfcraft/main/packaging/linux/ai.storyteller.pdfcraft.desktop"
     package: |
       install -Dm755 "${srcdir}/pdfcraft" "${pkgdir}/opt/pdfcraft-nightly/pdfcraft"
       install -Dm755 "${srcdir}/pdfcraft-bin" "${pkgdir}/opt/pdfcraft-nightly/pdfcraft-bin"
       install -dm755 "${pkgdir}/usr/bin"
       ln -sf "/opt/pdfcraft-nightly/pdfcraft" "${pkgdir}/usr/bin/pdfcraft"
-      install -Dm644 "${srcdir}/pdfcraft-nightly.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/pdfcraft.png"
-      install -Dm644 "${srcdir}/pdfcraft.desktop" "${pkgdir}/usr/share/applications/pdfcraft.desktop"
+      install -Dm644 "${srcdir}/pdfcraft-nightly.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/ai.storyteller.pdfcraft.png"
+      sed 's/^Name=PdfCraft$/Name=PdfCraft (Nightly)/' "${srcdir}/ai.storyteller.pdfcraft.desktop" | install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/ai.storyteller.pdfcraft.desktop"
       install -Dm644 "${srcdir}/LICENSE-APACHE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-APACHE"
