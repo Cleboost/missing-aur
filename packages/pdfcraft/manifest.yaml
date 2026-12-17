@@ -1,4 +1,11 @@
 name: pdfcraft
+docs:
+  externalAur:
+    - artcraft-pdfcraft-bin
+    - pdfcraft
+    - pdfcraft-bin
+    - pdfcraft-git
+    - pdfcraft-private-bin
 url: https://github.com/storytold/pdfcraft
 license: Apache-2.0
 pkgdesc: "An open-source PDF reader and editor written from scratch in pure Rust"
