@@ -182,14 +182,10 @@ def _is_valid_pkgver(ver: str) -> bool:
 
 
 def _prepare_version_checker(checker: str) -> str:
-    if "api.github.com" not in checker:
-        return checker
     token = os.environ.get("GITHUB_TOKEN", "")
-    auth = f'-H "Authorization: Bearer {token}" ' if token else ""
-    for prefix in ("curl -sf ", "curl -s "):
-        if checker.startswith(prefix):
-            return f"curl -sf {auth}{checker[len(prefix):]}"
-    return checker
+    auth = f'-H "Authorization: Bearer {token}" ' if (token and "api.github.com" in checker) else ""
+    replacement = f"curl -sfL {auth}".rstrip()
+    return re.sub(r"\bcurl\b(?:\s+-[sSfL]+)*", lambda _: replacement, checker, count=1)
 
 
 def check_version(pkg: dict, cwd: Path) -> str | None:
