@@ -31,7 +31,7 @@ jobs:
       - name: Post welcome message
         if: steps.packages.outputs.apps != ''
         continue-on-error: true
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: pr-welcome
           message: |
