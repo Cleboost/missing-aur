@@ -8,7 +8,7 @@ pkgdesc: "Alternative Discord client made in C++ with Qt 6"
 
 variants:
   nightly:
-    pkgver: 2026.12.16_3571677
+    pkgver: 2026.12.20_d93cb06
     depends: [fuse2]
     options: ["!strip"]
     versionChecker: >-
