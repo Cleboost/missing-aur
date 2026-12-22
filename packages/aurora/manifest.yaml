@@ -68,12 +68,12 @@ package: |
 
 variants:
   bin:
-    pkgver: "0"
+    pkgver: 1.0.0_rc7
     versionChecker: >-
       curl -s https://api.github.com/repos/mollie2999/Aurora/releases |
       jq -r '[.[] | select(.prerelease == false and .draft == false)][0].tag_name | ltrimstr("v") | gsub("-"; "_")'
   rc-bin:
-    pkgver: "0"
+    pkgver: 1.0.0_rc7_test.185
     versionChecker: >-
       curl -s https://api.github.com/repos/mollie2999/Aurora/releases |
       jq -r '[.[] | select(.prerelease == true and .draft == false)][0].tag_name | ltrimstr("v") | gsub("-"; "_")'
