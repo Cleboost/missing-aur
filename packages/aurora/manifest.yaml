@@ -53,18 +53,18 @@ package: |
   if [ -f icon-256.png ]; then
     install -Dm644 icon-256.png "${pkgdir}/usr/share/icons/hicolor/256x256/apps/aurora.png"
   fi
-  install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/aurora.desktop" <<'DESKTOP'
-  [Desktop Entry]
-  Type=Application
-  Name=Aurora
-  GenericName=Steam client
-  Comment=Unofficial Steam client written in Rust
-  Exec=aurora
-  Icon=aurora
-  Terminal=false
-  Categories=Game;
-  StartupWMClass=SteamInRust
-  DESKTOP
+  printf '%s\n' \
+    '[Desktop Entry]' \
+    'Type=Application' \
+    'Name=Aurora' \
+    'GenericName=Steam client' \
+    'Comment=Unofficial Steam client written in Rust' \
+    'Exec=aurora' \
+    'Icon=aurora' \
+    'Terminal=false' \
+    'Categories=Game;' \
+    'StartupWMClass=SteamInRust' \
+    | install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/aurora.desktop"
 
 variants:
   bin:
