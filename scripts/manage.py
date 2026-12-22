@@ -112,10 +112,40 @@ def _inject_patches(pkg: dict, app_dir: Path) -> None:
     pkg["prepare"] = f"{patch_cmds}\n{existing_prepare}" if existing_prepare else patch_cmds
 
 
+def _inject_desktop(pkg: dict) -> None:
+    desktop = pkg.get("desktop")
+    if not isinstance(desktop, dict):
+        return
+    base = pkg.get("pkgname", "app")
+    for suffix in ("-rc-bin", "-bin", "-git", "-appimage"):
+        if base.endswith(suffix):
+            base = base[: -len(suffix)]
+            break
+    filename = desktop.get("filename") or f"{base}.desktop"
+    lines = ["[Desktop Entry]"]
+    for key, val in desktop.items():
+        if key == "filename":
+            continue
+        if isinstance(val, bool):
+            val = "true" if val else "false"
+        elif isinstance(val, list):
+            val = ";".join(str(x) for x in val) + ";"
+        lines.append(f"{key}={val}")
+    quoted = " \\\n  ".join("'" + line.replace("'", "'\"'\"'") + "'" for line in lines)
+    cmd = (
+        f"printf '%s\\n' \\\n"
+        f"  {quoted} \\\n"
+        f'  | install -Dm644 /dev/stdin "${{pkgdir}}/usr/share/applications/{filename}"'
+    )
+    existing = (pkg.get("package") or "").rstrip()
+    pkg["package"] = f"{existing}\n\n{cmd}" if existing else cmd
+
+
 def generate_pkgbuild(pkg: dict, output_dir: Path) -> None:
     pkg = dict(pkg)
     _inject_desc_suffix(pkg)
     _inject_patches(pkg, output_dir.parent)
+    _inject_desktop(pkg)
     pkg.setdefault("pkgrel", 1)
     pkg.setdefault("pkgver", "0")
     pkg.setdefault("arch", ["x86_64"])
@@ -188,8 +218,29 @@ def _prepare_version_checker(checker: str) -> str:
     return re.sub(r"\bcurl\b(?:\s+-[sSfL]+)*", lambda _: replacement, checker, count=1)
 
 
+def _build_github_version_checker(cfg: dict | str) -> str:
+    if isinstance(cfg, str):
+        cfg = {"repo": cfg}
+    repo = cfg["repo"]
+    prerelease = bool(cfg.get("prerelease", False))
+    prefix = cfg.get("tagPrefix", "v")
+    filters = [
+        f".prerelease == {'true' if prerelease else 'false'}",
+        ".draft == false",
+    ]
+    if prefix:
+        filters.append(f'(.tag_name | startswith("{prefix}"))')
+    expr = f'[.[] | select({" and ".join(filters)})][0].tag_name'
+    if prefix:
+        expr += f' | ltrimstr("{prefix}")'
+    expr += ' | gsub("-"; "_")'
+    return f"curl -s https://api.github.com/repos/{repo}/releases | jq -r '{expr}'"
+
+
 def check_version(pkg: dict, cwd: Path) -> str | None:
     checker = pkg.get("versionChecker")
+    if not checker and (gh := pkg.get("github")):
+        checker = _build_github_version_checker(gh)
     if not checker:
         return None
     checker = _prepare_version_checker(checker)
