@@ -8,6 +8,9 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -43,9 +46,10 @@ jobs:
       - name: Generate PKGBUILD and push to AUR
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_PACKAGE: ${{ inputs.package }}
         run: |
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_aur -o StrictHostKeyChecking=accept-new"
-          input="${{ inputs.package }}"
+          input="$INPUT_PACKAGE"
           [[ "$input" == packages/* ]] || input="packages/$input"
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           sudo -E -u build python3 scripts/manage.py generate "$input"
