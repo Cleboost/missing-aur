@@ -33,7 +33,7 @@ jobs:
             const body = [
               'Thanks for your contribution! This PR has been merged.',
               '',
-              `The package will be published to the AUR on the next **[AUR Updater](${workflowUrl})** run (scheduled daily at **00:00 UTC** — next run: **${nextRunIso}**).`,
+              `The package will be published to the AUR on the next **[AUR Updater](${workflowUrl})** run (scheduled daily at **00:00 UTC** - next run: **${nextRunIso}**).`,
             ].join('\n');
 
             await github.rest.issues.createComment({

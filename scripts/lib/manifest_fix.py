@@ -314,7 +314,7 @@ def apply_safe_fixes(path: Path, base_ref: str | None = None) -> list[str]:
                 variant_list = ", ".join(f"`{key}`" for key in pkgver_variants)
                 fixes.append(
                     f"Set `pkgver` to `0` in `{rel}` for variant(s) {variant_list} "
-                    "(initial AUR push — bumped by the update action after merge)"
+                    "(initial AUR push - bumped by the update action after merge)"
                 )
 
     if changed:

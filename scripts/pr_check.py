@@ -124,7 +124,7 @@ def main() -> None:
         sys.exit(1)
 
     if not apps:
-        report = "## Package check recap\n\nNo changes under `packages/` — skipped package checks."
+        report = "## Package check recap\n\nNo changes under `packages/` - skipped package checks."
         write_report(args.output, report)
         return
 

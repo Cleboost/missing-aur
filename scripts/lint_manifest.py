@@ -161,7 +161,7 @@ def check_manifest(path: Path, base_ref: str | None = None) -> list[Issue]:
                         "redundant-provides",
                         (
                             f"Variant {key!r} sets `provides: [{data['name']}]`; "
-                            "this is injected automatically — remove it."
+                            "this is injected automatically - remove it."
                         ),
                         fixable=True,
                     )

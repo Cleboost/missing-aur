@@ -43,7 +43,7 @@ def format_pr_report(
         lines.append("### Suggestions (optional)")
         lines.extend(issue.format_line() for issue in suggestions)
         lines.append("")
-        lines.append("These are style optimizations — the PR can merge without them.")
+        lines.append("These are style optimizations - the PR can merge without them.")
 
     return "\n".join(lines)
 

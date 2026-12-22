@@ -44,7 +44,7 @@ jobs:
 
             let recap = fs.existsSync('pr-report.md')
               ? fs.readFileSync('pr-report.md', 'utf8')
-              : '## Package check recap\n\nRecap generation failed — see the workflow logs.';
+              : '## Package check recap\n\nRecap generation failed - see the workflow logs.';
 
             // Check the real outcome of build-test so a skipped build is not reported as a failure.
             const { data: jobsData } = await github.rest.actions.listJobsForWorkflowRun({

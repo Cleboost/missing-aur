@@ -4,11 +4,11 @@ Instructions for AI assistants working in **missing-aur**.
 
 Before editing anything, read the relevant guide in [`docs/`](docs/README.md):
 
-- [Adding a package](docs/adding-a-package.md) — step-by-step workflow
-- [Manifest reference](docs/manifest-reference.md) — schema, variants, `provides`/`conflicts`, `docs:`
-- [Declarative shortcuts](docs/shortcuts.md) — `github:` and `desktop:` blocks
-- [Best practices & pitfalls](docs/best-practices.md) — rules checked by CI
-- [CI workflows & CLI tools](docs/ci-and-cli.md) — local commands and GitHub Actions
+- [Adding a package](docs/adding-a-package.md) - step-by-step workflow
+- [Manifest reference](docs/manifest-reference.md) - schema, variants, `provides`/`conflicts`, `docs:`
+- [Declarative shortcuts](docs/shortcuts.md) - `github:` and `desktop:` blocks
+- [Best practices & pitfalls](docs/best-practices.md) - rules checked by CI
+- [CI workflows & CLI tools](docs/ci-and-cli.md) - local commands and GitHub Actions
 
 ## Scope & permissions
 

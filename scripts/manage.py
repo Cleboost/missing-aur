@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""missing-aur — generates PKGBUILDs from simple YAML manifests.
+"""missing-aur - generates PKGBUILDs from simple YAML manifests.
 
 A manifest declares a `name` (the app) and one or more `variants`. The variant
 key is appended to the name to form the pkgname (psst + bin -> psst-bin).
@@ -257,7 +257,7 @@ def check_version(pkg: dict, cwd: Path) -> str | None:
 
 
 def update_manifest_version(manifest_path: Path, variant_key: str | None, new_ver: str) -> None:
-    """Update pkgver/pkgrel in-place using line-level regex — never reformats the file."""
+    """Update pkgver/pkgrel in-place using line-level regex - never reformats the file."""
     lines = manifest_path.read_text().splitlines(keepends=True)
     result = []
     in_target = variant_key is None  # flat manifest: always in target
