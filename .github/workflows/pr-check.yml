@@ -74,7 +74,7 @@ jobs:
       image: archlinux:latest
     steps:
       - name: Install dependencies
-        run: pacman -Syu --noconfirm git base-devel python-yaml sudo curl jq
+        run: pacman -Syu --noconfirm git base-devel python-yaml sudo curl jq namcap
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -101,6 +101,8 @@ jobs:
               if [ -f "${pkgdir}PKGBUILD" ]; then
                 pkgname=$(basename "$pkgdir")
                 (cd "$pkgdir" && sudo -u build makepkg -si --noconfirm)
+                echo "--- namcap ($pkgname) ---"
+                (cd "$pkgdir" && namcap ./*.pkg.tar.* || true)
                 pacman -R --noconfirm "$pkgname"
               fi
             done
