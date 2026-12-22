@@ -4,9 +4,12 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   package-check:
@@ -96,7 +99,9 @@ jobs:
             sudo -u build python3 scripts/manage.py generate "packages/$app"
             for pkgdir in packages/"$app"/*/; do
               if [ -f "${pkgdir}PKGBUILD" ]; then
+                pkgname=$(basename "$pkgdir")
                 (cd "$pkgdir" && sudo -u build makepkg -si --noconfirm)
+                pacman -R --noconfirm "$pkgname"
               fi
             done
             echo "::endgroup::"

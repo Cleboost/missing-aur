@@ -7,10 +7,14 @@ on:
 
 permissions:
   pull-requests: write
+  actions: read
 
 jobs:
   recap:
-    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'skipped'
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion != 'skipped' &&
+      github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     steps:
       - name: Download check recap artifact
@@ -22,7 +26,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
-      - name: Post check recap
+      - name: Update sticky PR status comment
         if: steps.download.outcome == 'success'
         uses: actions/github-script@v9
         with:
@@ -33,15 +37,29 @@ jobs:
             const issue_number = parseInt(fs.readFileSync('pr-number.txt', 'utf8').trim(), 10);
             if (!issue_number) return;
 
-            const marker = '<!-- missing-aur-recap -->';
+            const marker = '<!-- missing-aur-pr-status -->';
+            const { owner, repo } = context.repo;
+            const runId = context.payload.workflow_run.id;
+            const runUrl = context.payload.workflow_run.html_url;
+
             let recap = fs.existsSync('pr-report.md')
               ? fs.readFileSync('pr-report.md', 'utf8')
               : '## Package check recap\n\nRecap generation failed — see the workflow logs.';
 
-            const conclusion = context.payload.workflow_run.conclusion;
-            const runUrl = context.payload.workflow_run.html_url;
-            if (conclusion && conclusion !== 'success') {
-              const buildLine = `- Arch Linux \`makepkg\` build/install failed (${conclusion}). See the [workflow logs](${runUrl}) for details.`;
+            // Check the real outcome of build-test so a skipped build is not reported as a failure.
+            const { data: jobsData } = await github.rest.actions.listJobsForWorkflowRun({
+              owner,
+              repo,
+              run_id: runId,
+            });
+            const buildJob = jobsData.jobs.find((j) => j.name === 'build-test');
+            const buildFailed =
+              buildJob &&
+              buildJob.conclusion &&
+              !['success', 'skipped', 'neutral'].includes(buildJob.conclusion);
+
+            if (buildFailed) {
+              const buildLine = `- Arch Linux \`makepkg\` build/install failed (${buildJob.conclusion}). See the [workflow logs](${buildJob.html_url || runUrl}) for details.`;
               if (recap.includes('### Blocking issues')) {
                 recap = recap.replace('### Blocking issues\n', `### Blocking issues\n${buildLine}\n`);
               } else {
@@ -54,7 +72,6 @@ jobs:
 
             const body = `${marker}\n${recap}`;
 
-            const { owner, repo } = context.repo;
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner,
               repo,
@@ -62,19 +79,19 @@ jobs:
               per_page: 100,
             });
 
-            for (const comment of comments) {
-              if (comment.body?.includes(marker)) {
-                await github.rest.issues.deleteComment({
-                  owner,
-                  repo,
-                  comment_id: comment.id,
-                });
-              }
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
             }
-
-            await github.rest.issues.createComment({
-              owner,
-              repo,
-              issue_number,
-              body,
-            });
