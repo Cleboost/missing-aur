@@ -323,6 +323,51 @@ Pull requests that touch `packages/` get a welcome comment on open and a fresh
 check recap comment on each update (old recaps are replaced). The workflow also
 updates `README.md` for you — no need to do it in your PR.
 
+## Declarative shortcuts (`github:` & `desktop:`)
+
+To avoid repeating boilerplate `curl | jq` commands or writing `.desktop`
+files in `package()`, manifests support two optional shorthand blocks:
+
+### `github:` (auto-generated `versionChecker`)
+
+When `versionChecker` is omitted, `scripts/manage.py` builds one from `github:`:
+
+```yaml
+variants:
+  bin:
+    pkgver: "0"
+    github:
+      repo: owner/repo       # or shorthand: github: owner/repo
+      prerelease: false      # optional, default: false
+      tagPrefix: "v"         # optional, default: "v" (set "" for no prefix)
+  rc-bin:
+    pkgver: "0"
+    github:
+      repo: owner/repo
+      prerelease: true
+```
+
+It filters out drafts (`.draft == false`), strips `tagPrefix`, and replaces
+hyphens with underscores (`gsub("-"; "_")`). An explicit `versionChecker`
+always takes precedence.
+
+### `desktop:` (auto-generated `.desktop` entry)
+
+`scripts/manage.py` emits a safe `printf '%s\n' ... | install -Dm644 /dev/stdin`
+command inside `package()` (no heredocs) writing to
+`/usr/share/applications/<name>.desktop`:
+
+```yaml
+desktop:
+  filename: aurora.desktop   # optional, defaults to <base-name>.desktop
+  Type: Application
+  Name: Aurora
+  Exec: aurora
+  Icon: aurora
+  Terminal: false            # booleans become true/false
+  Categories: [Game]         # lists become Game;
+```
+
 ## Pull request rules
 
 - **Use the PR template** when adding a package. On GitHub, pick **📦 Add package**
