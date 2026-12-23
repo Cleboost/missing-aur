@@ -12,7 +12,7 @@ pkgdesc: "An open-source PDF reader and editor written from scratch in pure Rust
 
 variants:
   nightly:
-    pkgver: 0.23.2_nightly.20261214.49241633321.1.gcf6d7a863c60
+    pkgver: 0.23.2_nightly.20261223.51282902020.1.g49dcfc2a199c
     options: ["!strip"]
     versionChecker: >-
       curl -s https://api.github.com/repos/storytold/pdfcraft/releases |
