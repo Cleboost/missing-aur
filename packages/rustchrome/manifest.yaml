@@ -1,0 +1,34 @@
+name: rustchrome
+url: https://github.com/RustChrome/RustChrome
+license: MIT
+pkgdesc: "Small, privacy-first browser in Rust using GTK3 and WebKitGTK"
+depends:
+  - glibc
+  - gcc-libs
+  - gtk3
+  - webkit2gtk-4.1
+options:
+  - "!strip"
+  - "!debug"
+source:
+  - "rustchrome-${pkgver}-x86_64-linux.tar.gz::https://github.com/RustChrome/RustChrome/releases/download/v${pkgver//_/-}/rustchrome-${pkgver//_/-}-x86_64-linux.tar.gz"
+package: |
+  cd "${srcdir}/rustchrome-${pkgver//_/-}-x86_64-linux"
+  install -Dm755 rustchrome "${pkgdir}/usr/bin/rustchrome"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+desktop:
+  Type: Application
+  Name: RustChrome
+  GenericName: Web Browser
+  Comment: "Small, privacy-first browser in Rust"
+  Exec: rustchrome
+  Icon: rustchrome
+  Terminal: false
+  Categories: [Network, WebBrowser]
+
+variants:
+  bin:
+    pkgver: "0"
+    github:
+      repo: RustChrome/RustChrome
