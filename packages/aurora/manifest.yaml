@@ -68,7 +68,7 @@ package: |
 
 variants:
   bin:
-    pkgver: 1.0.0_rc7
+    pkgver: 1.0.0_rc8
     versionChecker: >-
       curl -s https://api.github.com/repos/mollie2999/Aurora/releases |
       jq -r '[.[] | select(.prerelease == false and .draft == false)][0].tag_name | ltrimstr("v") | gsub("-"; "_")'
