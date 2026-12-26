@@ -29,6 +29,6 @@ desktop:
 
 variants:
   bin:
-    pkgver: 0.2.5
+    pkgver: 0.3.0
     github:
       repo: RustChrome/RustChrome
